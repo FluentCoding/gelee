@@ -4,35 +4,757 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gelee</title>
-<meta name="description" content="Gelee is coming soon.">
-<link rel="icon" type="image/png" href="assets/icon-512.png">
+<meta name="description" content="Smooth and optimized native Melee with friends, chat and TV built in.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-512.png">
-<link rel="preload" href="assets/fonts/zen-kaku-gothic-new-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
 <style>
-/* Zen Kaku Gothic New (SIL OFL), subset from the main site */
-@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; font-display: swap; src: url(assets/fonts/zen-kaku-gothic-new-700.woff2) format("woff2"); }
-@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 900; font-display: swap; src: url(assets/fonts/zen-kaku-gothic-new-900.woff2) format("woff2"); }
-:root { --bg: #0b0610; --text: #f2e9ec; --dim: #b49aa3; color-scheme: dark; }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(assets/fonts/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(assets/fonts/barlow-600.woff2) format("woff2"); }
+:root {
+  --bg: #2a130d;
+  --face: #361e17;
+  --edge: #8c5c42;
+  --line: rgba(230, 196, 167, .16);
+  --text: #ffefe2;
+  --muted: #e6c4a7;
+  --gold: #eaa773;
+  --ink: #30190d;
+  --pad: clamp(16px, 4vw, 48px);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --soft: cubic-bezier(.25, .1, .25, 1);
+  color-scheme: dark;
+}
 * { box-sizing: border-box; }
-html { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-img { -webkit-user-drag: none; }
-body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 16px; text-align: center;
-  color: var(--text); font: 700 17px/1.6 "Zen Kaku Gothic New", system-ui, sans-serif;
-  background: linear-gradient(rgba(150, 110, 230, .06) 1px, transparent 1px) 0 0 / 48px 48px,
-              linear-gradient(90deg, rgba(150, 110, 230, .06) 1px, transparent 1px) 0 0 / 48px 48px, var(--bg); }
-img { display: block; width: clamp(120px, 30vw, 200px); height: auto; margin: 0 auto 20px; }
-h1 { margin: 0; font-size: clamp(40px, 9vw, 64px); font-weight: 900; line-height: 1.1; color: #fff; letter-spacing: .01em; }
-p { margin: 12px 0 0; color: var(--dim); font-size: 19px; }
-main { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { main { animation-name: fade; } @keyframes fade { from { opacity: 0; } } }
+html { --link-top: 84px; --section-gap: clamp(84px, 10.5vw, 132px); scroll-behavior: smooth; scroll-padding-top: var(--link-top); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; color: var(--text); background: var(--bg); font: 400 18px/1.55 "Barlow", system-ui, sans-serif; }
+a { color: var(--gold); }
+img, video { display: block; max-width: 100%; }
+h1, h2, h3, b, strong { font-weight: 600; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1, h2 { letter-spacing: -.022em; }
+
+.hero { position: relative; min-height: min(100svh, 920px); display: grid; grid-template-rows: auto 1fr auto; padding-bottom: 22px; }
+.ripples { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; opacity: 0; transition: opacity 1.6s var(--soft); }
+.rippling .ripples { opacity: 1; }
+.bar { display: flex; justify-content: flex-end; gap: 24px; padding: 20px var(--pad); font-size: 16px; position: relative; z-index: 1; }
+.bar a { color: var(--muted); text-decoration: none; transition: color .25s var(--soft); }
+.bar a:hover { color: var(--text); }
+@media (max-width: 560px) { .bar { display: none; } }
+.hero-body, .hero-foot { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 var(--pad); position: relative; z-index: 1; }
+.hero-body { grid-row: 2; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; padding-top: 24px; padding-bottom: 40px; }
+.chooser { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-foot { grid-row: 3; display: flex; justify-content: center; }
+.logo { width: 96px; height: 96px; }
+.wordmark { margin: 4px 0 0; font-size: min(44px, 12vw); white-space: nowrap; font-weight: 600; line-height: 1; letter-spacing: normal; }
+.wordmark span { color: var(--muted); opacity: .7; }
+.sub { max-width: 440px; margin: 14px 0 30px; color: var(--muted); font-size: 20px; text-wrap: balance; }
+.tiles { display: flex; gap: 12px; }
+.others { margin-bottom: 14px; color: var(--gold); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; outline: none; transition: color .25s var(--soft); }
+.others:hover, .others:focus-visible { color: var(--text); }
+.partner { display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; white-space: nowrap;
+  border-radius: 999px; border: 1px solid var(--line); background: rgba(42, 19, 13, .72); color: var(--muted); font-size: 14px; text-decoration: none;
+  transition: border-color .3s var(--soft), color .3s var(--soft); }
+.partner img { border-radius: 6px; }
+.partner b { color: var(--text); }
+.partner:hover { border-color: var(--edge); color: var(--text); }
+
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; width: 100%; max-width: 620px; margin: 0 auto; }
+.feature { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; border-radius: 11px; border: 1.5px solid var(--line);
+  background: rgba(54, 30, 23, .82); color: var(--muted); font-size: 15px; line-height: 1.45; text-decoration: none; outline: none;
+  transition: border-color .3s var(--soft), background .3s var(--soft), transform .4s var(--ease); }
+.feature svg { width: 28px; height: 28px; margin-bottom: 8px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.feature b { color: var(--text); font-size: 19px; }
+.feature .logos { display: flex; align-items: center; gap: 12px; height: 28px; margin-bottom: 8px; }
+.feature .logos svg { width: 24px; height: 24px; margin: 0; fill: var(--gold); stroke: none; }
+.feature:hover, .feature:focus-visible { border-color: var(--edge); background: var(--face); transform: translateY(-3px); }
+.feature:active { transform: scale(.98); transition-duration: .1s; }
+@media (max-width: 979.98px) {
+  .hero-body { gap: 36px; }
+  .feature { flex-direction: row; align-items: center; gap: 10px; padding: 11px 14px; }
+  .feature svg { width: 22px; height: 22px; margin: 0; flex: none; }
+  .feature b { font-size: 16px; }
+  .feature > span:not(.logos) { display: none; }
+  .feature .logos { gap: 5px; height: auto; margin: 0; flex: none; }
+  .feature .logos svg { width: 15px; height: 15px; }
+}
+@media (max-width: 560px) {
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .feature { min-width: 0; gap: 8px; padding: 10px 12px; white-space: nowrap; }
+  .feature svg { width: 20px; height: 20px; }
+  .feature b { font-size: 15px; }
+}
+@media (max-width: 400px) {
+  .feature { gap: 6px; padding: 10px 9px; }
+  .feature svg { width: 18px; height: 18px; }
+  .feature b { font-size: clamp(13px, 3.75vw, 15px); }
+  .feature .logos { gap: 3px; }
+  .feature .logos svg { width: 13px; height: 13px; }
+}
+@media (min-width: 980px) {
+  .hero-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .chooser { align-items: flex-start; text-align: left; }
+  .others { margin-top: auto; }
+  .features { grid-template-columns: 1fr 1fr; gap: 12px; max-width: none; }
+  .hero-foot { justify-content: flex-start; }
+}
+
+@keyframes rise { from { opacity: 0; translate: 0 20px; } }
+@keyframes fade { from { opacity: 0; } }
+.motion .chooser > *, .motion .feature, .motion .hero-foot { animation: rise .8s var(--ease) both; }
+.motion .bar { animation: fade .8s .15s var(--soft) both; }
+.motion .chooser > :nth-child(1) { animation-delay: .08s; }
+.motion .chooser > :nth-child(2) { animation-delay: .14s; }
+.motion .chooser > :nth-child(3) { animation-delay: .2s; }
+.motion .chooser > :nth-child(4) { animation-delay: .26s; }
+.motion .chooser > :nth-child(5) { animation-delay: .33s; }
+.motion .chooser > :nth-child(6) { animation-delay: .4s; }
+.motion .feature:nth-child(1) { animation-delay: .38s; }
+.motion .feature:nth-child(2) { animation-delay: .42s; }
+.motion .feature:nth-child(3) { animation-delay: .46s; }
+.motion .feature:nth-child(4) { animation-delay: .5s; }
+.motion .feature:nth-child(5) { animation-delay: .54s; }
+.motion .feature:nth-child(6) { animation-delay: .58s; }
+.motion .hero-foot { animation-delay: .7s; }
+
+.pin { position: fixed; top: 0; left: 0; right: 0; z-index: 10; height: 52px; visibility: hidden; transform: translateY(-100%);
+  border-bottom: 1px solid var(--line); background: rgba(42, 19, 13, .94);
+  transition: transform .5s var(--ease), visibility 0s .5s; }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .pin { background: rgba(42, 19, 13, .7); -webkit-backdrop-filter: saturate(160%) blur(20px); backdrop-filter: saturate(160%) blur(20px); }
+}
+.pinned .pin { visibility: visible; transform: none; transition: transform .5s var(--ease); }
+.pin-in { display: flex; align-items: center; gap: 24px; height: 100%; max-width: 1080px; margin: 0 auto; padding: 0 var(--pad); }
+.pin-home { display: flex; align-items: center; gap: 9px; margin-right: auto; color: var(--text); font-size: 18px; font-weight: 600; text-decoration: none; }
+.pin-links { display: flex; gap: 22px; font-size: 15px; }
+.pin-links a { color: var(--muted); text-decoration: none; transition: color .25s var(--soft); }
+.pin-links a:hover { color: var(--text); }
+.pin-dl { padding: 5px 15px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none;
+  transition: background .25s var(--soft), transform .3s var(--ease); }
+.pin-dl:hover { background: #f2bb8d; }
+.pin-dl:active { transform: scale(.96); }
+@media (max-width: 1019.98px) { .pin-links { display: none; } }
+
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 172px; min-height: 160px; padding: 14px 12px;
+  border-radius: 11px; border: 1.5px solid var(--edge); background: var(--face); color: var(--text); text-decoration: none; outline: none;
+  transition: background .3s var(--soft), border-color .3s var(--soft), color .3s var(--soft), transform .4s var(--ease); }
+.tile svg { flex: none; width: 46px; height: 46px; margin-bottom: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tile svg.mark { fill: currentColor; stroke: none; }
+.tile b { font-size: 20px; white-space: nowrap; }
+.tile small { color: var(--muted); font-size: 14px; }
+.tile[href]:hover, .tile[href]:focus-visible { background: var(--gold); border-color: var(--gold); color: var(--ink); transform: translateY(-3px); }
+.tile[href]:hover small, .tile[href]:focus-visible small { color: var(--ink); }
+.tile[href]:active { transform: scale(.97); transition-duration: .1s; }
+.tile small { transition: color .3s var(--soft); }
+.tile[aria-disabled] { border-color: var(--line); background: rgba(0, 0, 0, .22); cursor: default; user-select: none; -webkit-user-select: none; }
+.tile[aria-disabled] > * { opacity: .4; }
+@media (max-width: 400px) { .tile { width: 148px; min-height: 140px; } .tile b { font-size: 18px; } }
+
+.page { max-width: 1080px; margin: 0 auto; padding: 0 var(--pad); }
+section { padding-top: var(--section-gap); scroll-margin-top: calc(-1 * var(--section-gap)); }
+h2 { font-size: clamp(38px, 5.6vw, 62px); line-height: 1.04; margin-bottom: 18px; text-wrap: balance; }
+.lead { max-width: 680px; margin: 0 0 40px; color: var(--muted); font-size: clamp(19px, 1.8vw, 22px); line-height: 1.5; text-wrap: pretty; }
+h2 + :is(.split, .cards) { margin-top: 40px; }
+
+.motion .reveal { transition: opacity .7s var(--soft), translate .7s var(--ease); }
+.motion .reveal:not(.in) { opacity: 0; translate: 0 20px; }
+
+.media-frame { position: relative; min-width: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: #1c1110; }
+.media-frame > :is(picture, video) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.media-frame img, .media-frame video { width: 100%; height: 100%; object-fit: contain; }
+.motion .media-frame > :is(picture, video) { transition: opacity .35s var(--soft); }
+.media-frame.ready > picture, .media-frame.has-video > video { opacity: 1; }
+
+.split { display: grid; gap: 56px; }
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 32px 28px; margin: 0; padding: 0; list-style: none; }
+.points li { color: var(--muted); font-size: 17px; line-height: 1.5; }
+.points svg { display: block; width: 28px; height: 28px; margin-bottom: 14px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.points b { display: block; margin-bottom: 4px; color: var(--text); font-size: 19px; }
+
+.switch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.switch-view { display: grid; }
+.switch-view > * { grid-area: 1 / 1; opacity: 0; visibility: hidden; }
+.switch-view > .on { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .switch-view > * { transition: opacity .6s var(--soft), visibility 0s .6s; }
+  .switch-view > .on { transition: opacity .6s var(--soft); }
+}
+.switch-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.switch-tabs button { position: relative; display: block; overflow: hidden; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: rgba(54, 30, 23, .45);
+  color: var(--muted); font: 400 15px/1.45 "Barlow", system-ui, sans-serif; text-align: left; cursor: pointer;
+  transition: border-color .3s var(--soft), background .3s var(--soft); }
+.switch-tabs .head { display: flex; align-items: center; gap: 10px; }
+.switch-tabs svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.switch-tabs b { color: var(--text); font-size: 17px; }
+.switch-tabs .more { display: block; padding-top: 8px; }
+.switch-tabs button:hover { border-color: var(--edge); }
+.switch-tabs button[aria-selected="true"] { border-color: var(--edge); background: var(--face); }
+.switch-tabs i { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left center; }
+@keyframes fill { to { transform: scaleX(1); } }
+.switch.auto [aria-selected="true"] i { animation: fill var(--show, 7s) linear forwards; }
+.switch.held [aria-selected="true"] i { animation-play-state: paused; }
+@media (max-width: 599.98px) { .switch-tabs { grid-template-columns: minmax(0, 1fr); } }
+
+.compare { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
+.compare > .compare-a { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.compare-tag { position: absolute; top: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(20, 8, 4, .6); color: var(--text); font-size: 13px; pointer-events: none; }
+.compare-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 44px; margin-left: -22px; display: grid; place-items: center; outline: none; }
+.compare-handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--text); box-shadow: 0 0 8px rgba(0, 0, 0, .4); }
+.compare-handle span { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+  transition: transform .3s var(--ease), box-shadow .3s var(--soft); }
+.compare-handle svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.compare:hover .compare-handle span, .compare.dragging .compare-handle span { transform: scale(1.08); }
+.compare-handle:focus-visible span { box-shadow: 0 0 0 3px var(--gold), 0 4px 14px rgba(0, 0, 0, .45); }
+
+.cards { --gap: 24px; }
+.cards > ul { margin: 0; padding: 0; list-style: none; }
+.card { min-width: 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
+.cards :is(.media-frame, .links) { aspect-ratio: var(--r); margin-bottom: 14px; border-radius: 12px; }
+.cards b { display: block; margin-bottom: 2px; color: var(--text); font-size: 18px; }
+.links { --button: 62%; --logo: 12.5%; --rim: inset 0 0 0 1px rgba(255, 255, 255, .12); --drop: 0 8px 18px -8px rgba(0, 0, 0, .7); position: relative;
+  user-select: none; -webkit-user-select: none; }
+.links img { -webkit-user-drag: none; }
+.cards .links .media-frame { --r: 2.148; position: absolute; left: calc(50% - var(--button) / 2); top: 50%; width: var(--button); margin: 0; overflow: visible; border-radius: 0; background: none; translate: 0 -50%; }
+.links .media-frame.ready::before, .links .media-frame.ready::after, .links picture::before, .links picture::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 43.3%; border-radius: 1.9% / 9.3%; }
+.links .media-frame::before, .links picture::before { top: 0; --fill: #5865f2; }
+.links .media-frame::after, .links picture::after { bottom: 0; --fill: #9146ff; }
+.links .media-frame::before, .links .media-frame::after { z-index: -1; background: var(--fill); box-shadow: var(--drop); }
+.links picture::before, .links picture::after { box-shadow: var(--rim); }
+.links ul { margin: 0; padding: 0; list-style: none; }
+.links li { --x: var(--ring-x); --y: var(--ring-y); position: absolute; left: var(--x); top: 50%; width: var(--logo); aspect-ratio: 1; margin: calc(var(--y) - var(--logo) / 2) 0 0 calc(var(--logo) / -2); display: grid; place-items: center;
+  border-radius: 26%; background: var(--c); box-shadow: var(--rim), var(--drop); }
+.links li svg { width: 60%; height: 60%; fill: #fff; }
+@keyframes drift { from { translate: -1px -2.5px; } to { translate: 1px 2.5px; } }
+.motion .links li { animation: drift calc(4s + var(--i) * .3s) ease-in-out calc(var(--i) * -1.7s) infinite alternate; }
+.motion .links li:nth-child(even) { animation-direction: alternate-reverse; }
+@media (min-width: 1000px) {
+  .stack { display: grid; grid-template-columns: minmax(0, 631fr) minmax(0, 328fr); grid-template-rows: auto 1fr; gap: 36px var(--gap); }
+  .stack > :first-child { grid-row: 1 / 3; }
+  .stack > :last-child { display: flex; flex-direction: column; }
+  .cards .stack .links { --button: 44.4%; --logo: 9%; flex: 1 0 auto; aspect-ratio: 2.55; }
+  .stack .links li { --x: var(--wide-x); --y: var(--wide-y); }
+  .trio { display: flex; gap: var(--gap); }
+  .cards > .trio { margin-top: 36px; }
+  .trio > .card { flex: var(--r) 1 0; }
+}
+@media (max-width: 999.98px) {
+  .cards { display: flex; flex-wrap: wrap; gap: 36px var(--gap); }
+  .cards > ul { display: contents; }
+  .card { order: var(--place); width: calc((100% - var(--gap) - 1px) * var(--r) / var(--two)); }
+}
+@media (max-width: 599.98px) {
+  .card { order: 0; width: 100%; }
+  .cards .links { max-width: 260px; aspect-ratio: 1.1; }
+  .card.tall { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr); gap: 20px; align-items: center; }
+  .card.tall .media-frame { margin: 0; }
+}
+
+ol.roadmap { --stop: 16px; display: grid; grid-template-columns: repeat(4, 1fr); margin: 22px 0 0; padding: 0; list-style: none; }
+ol.roadmap li { position: relative; padding: calc(var(--stop) + 14px) 16px 0 0; }
+ol.roadmap li::before { content: ""; position: absolute; left: 0; top: 0; width: var(--stop); height: var(--stop); box-sizing: border-box;
+  border-radius: 50%; border: 2px solid var(--gold); background: var(--bg); z-index: 1; }
+ol.roadmap li:first-child::before { background: var(--gold); box-shadow: 0 0 0 5px rgba(234, 167, 115, .18); }
+ol.roadmap li::after { content: ""; position: absolute; left: var(--stop); right: 0; top: calc(var(--stop) / 2 - 1px); height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--edge)); opacity: .7; transform-origin: left center; }
+ol.roadmap li:last-child::after { background: linear-gradient(90deg, var(--edge), transparent); }
+@media (max-width: 860px) {
+  ol.roadmap { grid-template-columns: 1fr; }
+  ol.roadmap { --lift: calc((1.25em - var(--stop)) / 2); }
+  ol.roadmap li { padding: 0 0 28px calc(var(--stop) + 18px); line-height: 1.25; }
+  ol.roadmap li::before { top: var(--lift); }
+  ol.roadmap li::after { left: calc(var(--stop) / 2 - 1px); right: auto; top: calc(var(--lift) + var(--stop)); bottom: calc(0px - var(--lift)); width: 2px; height: auto;
+    background: linear-gradient(180deg, var(--gold), var(--edge)); transform-origin: center top; }
+  ol.roadmap li:last-child { padding-bottom: 36px; }
+  ol.roadmap li:last-child::after { background: linear-gradient(180deg, var(--edge), transparent); }
+}
+ol.roadmap li:nth-child(2) { --i: 1; } ol.roadmap li:nth-child(3) { --i: 2; } ol.roadmap li:nth-child(4) { --i: 3; }
+.motion ol.roadmap.reveal { opacity: 1; translate: none; }
+.motion ol.roadmap li { transition: color .6s var(--soft) calc(var(--i, 0) * .3s + .1s); }
+.motion ol.roadmap li::before { transition: scale .5s var(--ease) calc(var(--i, 0) * .3s), opacity .3s var(--soft) calc(var(--i, 0) * .3s); }
+.motion ol.roadmap li::after { transition: transform .4s cubic-bezier(.45, 0, .55, 1) calc(var(--i, 0) * .3s + .1s); }
+.motion ol.roadmap:not(.in) li { color: transparent; }
+.motion ol.roadmap:not(.in) li::before { scale: .2; opacity: 0; }
+.motion ol.roadmap:not(.in) li::after { transform: scaleX(0); }
+@media (max-width: 860px) { .motion ol.roadmap:not(.in) li::after { transform: scaleY(0); } }
+dl.faq { margin: 0; }
+dl.faq > :not(.wide) { max-width: 780px; }
+dl.faq dt { margin-top: 28px; font-weight: 600; font-size: 20px; }
+dl.faq dd { margin: 4px 0 0; color: var(--muted); }
+.last { display: flex; flex-direction: column; min-height: calc(100vh - var(--link-top) + var(--section-gap)); min-height: calc(100svh - var(--link-top) + var(--section-gap)); }
+.last section { padding-bottom: 105px; }
+footer { margin: auto 0 0; padding: 22px 0 44px; border-top: 1px solid var(--line); font-size: 16px; }
+footer { display: flex; flex-wrap: wrap; gap: 24px; }
+footer .legal { flex-basis: 100%; margin: 4px 0 0; color: var(--muted); font-size: 14px; opacity: .75; }
+footer a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; transition: color .25s var(--soft); }
+footer svg { width: 17px; height: 17px; fill: currentColor; }
+footer a:hover { color: var(--text); }
+footer .end { margin-left: auto; }
+
 </style>
 </head>
 <body>
-<main>
-  <img src="assets/icon-512.png" width="512" height="512" alt="" draggable="false">
-  <h1>Gelee</h1>
-  <p>Coming soon</p>
-</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M4.5 20h15"/></symbol>
+  <symbol id="i-discord" viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></symbol>
+  <symbol id="i-patreon" viewBox="0 0 24 24"><path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031Z"/></symbol>
+  <symbol id="s-discord" viewBox="0 0 126.644 96"><path d="M81.15,0c-1.2376,2.1973-2.3489,4.4704-3.3591,6.794-9.5975-1.4396-19.3718-1.4396-28.9945,0-.985-2.3236-2.1216-4.5967-3.3591-6.794-9.0166,1.5407-17.8059,4.2431-26.1405,8.0568C2.779,32.5304-1.6914,56.3725.5312,79.8863c9.6732,7.1476,20.5083,12.603,32.0505,16.0884,2.6014-3.4854,4.8998-7.1981,6.8698-11.0623-3.738-1.3891-7.3497-3.1318-10.8098-5.1523.9092-.6567,1.7932-1.3386,2.6519-1.9953,20.281,9.547,43.7696,9.547,64.0758,0,.8587.7072,1.7427,1.3891,2.6519,1.9953-3.4601,2.0457-7.0718,3.7632-10.835,5.1776,1.97,3.8642,4.2683,7.5769,6.8698,11.0623,11.5419-3.4854,22.3769-8.9156,32.0509-16.0631,2.626-27.2771-4.496-50.9172-18.817-71.8548C98.9811,4.2684,90.1918,1.5659,81.1752.0505l-.0252-.0505ZM42.2802,65.4144c-6.2383,0-11.4159-5.6575-11.4159-12.6535s4.9755-12.6788,11.3907-12.6788,11.5169,5.708,11.4159,12.6788c-.101,6.9708-5.026,12.6535-11.3907,12.6535ZM84.3576,65.4144c-6.2637,0-11.3907-5.6575-11.3907-12.6535s4.9755-12.6788,11.3907-12.6788,11.4917,5.708,11.3906,12.6788c-.101,6.9708-5.026,12.6535-11.3906,12.6535Z"/></symbol>
+  <symbol id="s-twitch" viewBox="0 0 2400 2800"><g><g><path d="M500,0L0,500v1800h600v500l500-500h400l900-900V0H500z M2200,1300l-400,400h-400l-350,350v-350H600V200h1600 V1300z"/><rect x="1700" y="550" width="200" height="600"/><rect x="1150" y="550" width="200" height="600"/></g></g></symbol>
+  <symbol id="s-start_gg" viewBox="0 0 24 24"><path fill="#5bb7f7" d="M6 0A5.999 5.999 0 00.002 6v5.252a.75.75 0 00.75.748H5.25a.748.748 0 00.75-.747V6.749C6 6.334 6.336 6 6.748 6h16.497a.748.748 0 00.749-.748V.749A.743.743 0 0023.247 0z"/><path fill="#f576b9" d="M18.75 12a.748.748 0 00-.75.75v4.5a.748.748 0 01-.747.748H.753a.754.754 0 00-.75.751v4.5a.75.75 0 00.75.751H18a5.999 5.999 0 005.999-6v-5.25a.75.75 0 00-.75-.75z"/></symbol>
+  <symbol id="s-parry_gg" viewBox="8 10 75 76"><path fill="#34f3a8" d="M34.2413 85.0837C36.0546 85.0837 37.7302 84.1163 38.6368 82.5459L45.5094 70.6422C46.4161 69.0719 46.4161 67.1371 45.5095 65.5667L38.6368 53.663C37.7302 52.0926 36.0546 51.1252 34.2413 51.1252L20.4961 51.1252C18.6827 51.1252 17.0072 52.0926 16.1005 53.663L9.22789 65.5667C8.32122 67.1371 8.32122 69.0719 9.22788 70.6422L16.1005 82.5459C17.0072 84.1163 18.6827 85.0837 20.4961 85.0837L34.2413 85.0837Z"/><path fill="#ffffff" d="M34.5027 44.2952C36.316 44.2952 37.9916 43.3278 38.8983 41.7574L45.7709 29.8537C46.6776 28.2833 46.6776 26.3485 45.7709 24.7781L38.8983 12.8744C37.9916 11.304 36.316 10.3366 34.5027 10.3366L20.7575 10.3366C18.9442 10.3366 17.2686 11.304 16.3619 12.8744L9.48933 24.7781C8.58267 26.3485 8.58267 28.2833 9.48933 29.8537L16.3619 41.7574C17.2686 43.3278 18.9442 44.2952 20.7575 44.2952L34.5027 44.2952Z"/><path fill="#34f3a8" fill-rule="evenodd" clip-rule="evenodd" d="M74.3482 61.9232C73.4415 63.4935 71.7659 64.4609 69.9526 64.4609H56.2074C54.3941 64.4609 52.7185 63.4935 51.8118 61.9231L44.9392 50.0194C44.0326 48.4491 44.0326 46.5143 44.9392 44.9439L51.8118 33.0402C52.7185 31.4698 54.3941 30.5024 56.2074 30.5024L69.9526 30.5024C71.7659 30.5024 73.4415 31.4698 74.3482 33.0402L81.2208 44.9439C82.1274 46.5143 82.1274 48.4491 81.2208 50.0195L74.3482 61.9232ZM70.3174 57.1272C69.8447 57.9459 68.9712 58.4502 68.0259 58.4502L58.1389 58.4502C57.1936 58.4502 56.3201 57.9459 55.8474 57.1272L50.9039 48.5648C50.4313 47.7461 50.4313 46.7375 50.9039 45.9188L55.8474 37.3564C56.3201 36.5378 57.1936 36.0335 58.1389 36.0335L68.0259 36.0335C68.9712 36.0335 69.8447 36.5378 70.3174 37.3564L75.2609 45.9188C75.7335 46.7375 75.7335 47.7461 75.2609 48.5648L70.3174 57.1272Z"/></symbol>
+  <symbol id="s-metafy" viewBox="0 0 210 160" fill="#fad4d9"><path d="M145.32 57.5834L106.371 1.51999C105.704 0.56007 104.293 0.56007 103.626 1.51999L64.6779 57.5834C64.4413 57.9225 63.9959 58.0402 63.6256 57.858L3.008 28.2309C1.81645 27.6479 0.456458 28.6247 0.612363 29.9503L13.7487 141.751H13.7501C14.7203 151.42 55.2026 159.2 105 159.2C154.799 159.2 195.28 151.42 196.25 141.751H196.252L209.388 29.9503C209.544 28.6233 208.184 27.6479 206.992 28.2309L146.373 57.858C146.002 58.0388 145.555 57.9225 145.32 57.5834ZM180.057 130.258C179.997 130.77 179.503 131.107 179.01 130.974C162.431 126.501 135.459 123.591 104.999 123.591C74.5389 123.591 47.566 126.5 30.9859 130.974C30.4931 131.107 29.999 130.77 29.9391 130.258L21.3992 57.68C21.3476 57.2386 21.7987 56.9149 22.1954 57.1083L68.7342 79.8534C69.4748 80.215 70.3657 79.9809 70.8375 79.3013L104.545 30.7827C104.766 30.4646 105.235 30.4646 105.457 30.7827L139.163 79.3027C139.635 79.9824 140.525 80.215 141.266 79.8548L187.805 57.1097C188.2 56.9163 188.653 57.24 188.601 57.6814L180.057 130.258Z"/></symbol>
+  <symbol id="s-lucky_stats" viewBox="41 41 162 162"><defs><path id="s-clover" d="M0-4C-7-15-15-7-4 0C-15 7-7 15 0 4C7 15 15 7 4 0C15-7 7-15 0-4Z"/></defs><g fill="#fff"><path d="M54 44H93L105 57L81 130L104 122H135L131 149H42L70 58Z"/><path d="M105 74H202L171 186L184 200H142L130 187L157 98L147 106H99Z"/><use href="#s-clover" transform="translate(125 60) rotate(-15)"/><use href="#s-clover" transform="translate(155 60) rotate(-15)"/><use href="#s-clover" transform="translate(185 60) rotate(-15)"/><use href="#s-clover" transform="translate(59 167) rotate(-15)"/><use href="#s-clover" transform="translate(87 167) rotate(-15)"/><use href="#s-clover" transform="translate(115 167) rotate(-15)"/></g></symbol>
+  <symbol id="s-youtube" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+  <symbol id="s-x" viewBox="0 0 24 24"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></symbol>
+  <symbol id="s-bluesky" viewBox="0 0 320 286"><path d="M69.364 19.146c36.687 27.806 76.147 84.186 90.636 114.439 14.489-30.253 53.948-86.633 90.636-114.439C277.107-.917 320-16.44 320 32.957c0 9.865-5.603 82.875-8.889 94.729-11.423 41.208-53.045 51.719-90.071 45.357 64.719 11.12 81.182 47.953 45.627 84.785-80 82.874-106.667-44.333-106.667-44.333s-26.667 127.207-106.667 44.333c-35.555-36.832-19.092-73.665 45.627-84.785-37.026 6.362-78.648-4.149-90.071-45.357C5.603 115.832 0 42.822 0 32.957 0-16.44 42.893-.917 69.364 19.147Z"/></symbol>
+  <symbol id="s-instagram" viewBox="0 0 1000 1000"><path d="M295.42,6c-53.2,2.51-89.53,11-121.29,23.48-32.87,12.81-60.73,30-88.45,57.82S40.89,143,28.17,175.92c-12.31,31.83-20.65,68.19-23,121.42S2.3,367.68,2.56,503.46,3.42,656.26,6,709.6c2.54,53.19,11,89.51,23.48,121.28,12.83,32.87,30,60.72,57.83,88.45S143,964.09,176,976.83c31.8,12.29,68.17,20.67,121.39,23s70.35,2.87,206.09,2.61,152.83-.86,206.16-3.39S799.1,988,830.88,975.58c32.87-12.86,60.74-30,88.45-57.84S964.1,862,976.81,829.06c12.32-31.8,20.69-68.17,23-121.35,2.33-53.37,2.88-70.41,2.62-206.17s-.87-152.78-3.4-206.1-11-89.53-23.47-121.32c-12.85-32.87-30-60.7-57.82-88.45S862,40.87,829.07,28.19c-31.82-12.31-68.17-20.7-121.39-23S637.33,2.3,501.54,2.56,348.75,3.4,295.42,6m5.84,903.88c-48.75-2.12-75.22-10.22-92.86-17-23.36-9-40-19.88-57.58-37.29s-28.38-34.11-37.5-57.42c-6.85-17.64-15.1-44.08-17.38-92.83-2.48-52.69-3-68.51-3.29-202s.22-149.29,2.53-202c2.08-48.71,10.23-75.21,17-92.84,9-23.39,19.84-40,37.29-57.57s34.1-28.39,57.43-37.51c17.62-6.88,44.06-15.06,92.79-17.38,52.73-2.5,68.53-3,202-3.29s149.31.21,202.06,2.53c48.71,2.12,75.22,10.19,92.83,17,23.37,9,40,19.81,57.57,37.29s28.4,34.07,37.52,57.45c6.89,17.57,15.07,44,17.37,92.76,2.51,52.73,3.08,68.54,3.32,202s-.23,149.31-2.54,202c-2.13,48.75-10.21,75.23-17,92.89-9,23.35-19.85,40-37.31,57.56s-34.09,28.38-57.43,37.5c-17.6,6.87-44.07,15.07-92.76,17.39-52.73,2.48-68.53,3-202.05,3.29s-149.27-.25-202-2.53m407.6-674.61a60,60,0,1,0,59.88-60.1,60,60,0,0,0-59.88,60.1M245.77,503c.28,141.8,115.44,256.49,257.21,256.22S759.52,643.8,759.25,502,643.79,245.48,502,245.76,245.5,361.22,245.77,503m90.06-.18a166.67,166.67,0,1,1,167,166.34,166.65,166.65,0,0,1-167-166.34" transform="translate(-2.5 -2.5)"/></symbol>
+  <symbol id="s-tiktok" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="M8 2.5 12 7l4-4.5"/></symbol>
+  <symbol id="i-mods" viewBox="0 0 24 24"><path d="M12 3 21 8l-9 5-9-5z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-lobby" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.8 3 2.6 3.5 5.2"/></symbol>
+  <symbol id="p-skim" viewBox="0 0 24 24"><path d="M3 18.5h18M3 16v5M21 16v5M14 7v11.5M11 3.5h6L14 7z"/></symbol>
+  <symbol id="p-speed" viewBox="0 0 24 24"><path d="M3.5 6.5 11 12l-7.5 5.5zM12.5 6.5 20 12l-7.5 5.5z"/></symbol>
+  <symbol id="p-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="p-slippi" viewBox="0 0 24 24">
+    <path stroke-width="1.55" d="M12 4.45a2.45 2.45 0 0 1 1.23.33l1.69.97c.78-1.23 2.3-1.75 3.65-1.15 1.63.71 2.29 2.5 1.55 4.09l1.04.6a2.6 2.6 0 0 1 1.3 2.24v.88a2.6 2.6 0 0 1-1.3 2.25l-7.93 4.54a2.46 2.46 0 0 1-2.46 0l-7.93-4.54a2.6 2.6 0 0 1-1.3-2.25v-.88a2.6 2.6 0 0 1 1.3-2.24l1.04-.6C3.14 7.1 3.8 5.31 5.43 4.6c1.35-.6 2.87-.08 3.65 1.15l1.69-.97A2.45 2.45 0 0 1 12 4.45z"/>
+    <circle cx="6.6" cy="7.65" r="1.24" stroke-width="1.3"/>
+    <circle cx="17.4" cy="7.65" r="1.24" stroke-width="1.3"/>
+    <path fill="var(--gold)" stroke="none" d="m4.35 13.02 6.54-.85a9.1 9.1 0 0 1 2.22 0l6.54.85c.24.03.27.24.05.37l-6.89 3.95a1.63 1.63 0 0 1-1.62 0L4.3 13.39c-.22-.13-.19-.34.05-.37z"/>
+  </symbol>
+  <symbol id="p-hires" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9M20.5 9V3.5H15M3.5 15v5.5H9M20.5 15v5.5H15"/></symbol>
+  <symbol id="p-wide" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6.5 12h11M8.5 10l-2 2 2 2M15.5 10l2 2-2 2"/></symbol>
+  <symbol id="p-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></symbol>
+  <symbol id="p-hud" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M6.5 15.5h3.5M14 15.5h3.5"/></symbol>
+  <symbol id="p-api" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="p-disk" viewBox="0 0 24 24"><path d="M5 13.5 7 6h10l2 7.5"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/><path d="M7 16.75h.01M10 16.75h.01"/></symbol>
+  <symbol id="p-pacing" viewBox="0 0 24 24"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></symbol>
+  <symbol id="p-rollback" viewBox="0 0 24 24"><path d="M4.5 12.5a7.5 7.5 0 1 0 2.2-5.3L4 9.9"/><path d="M4 4.5v5.4h5.4"/></symbol>
+  <symbol id="p-subframe" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M7 6.5v3M12 6.5v5M17 6.5v3"/></symbol>
+  <symbol id="p-camera" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></symbol>
+  <symbol id="i-profile" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10.5" r="2.5"/><path d="M5.5 17c.6-1.8 1.9-2.8 3.5-2.8s2.9 1 3.5 2.8M15 9.5h3M15 13h3"/></symbol>
+  <symbol id="l-windows" viewBox="0 0 24 24"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></symbol>
+  <symbol id="l-apple" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+  <mask id="l-linux-face" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><ellipse cx="10.1" cy="4.9" rx="1.05" ry="1.45"/><ellipse cx="13.05" cy="4.9" rx="1.05" ry="1.45"/><ellipse cx="11.75" cy="7.15" rx="2.75" ry="1.55"/></mask>
+  <symbol id="l-linux" viewBox="0 0 24 24"><path mask="url(#l-linux-face)" stroke="var(--gold)" stroke-width=".6" stroke-linejoin="round" d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/><ellipse cx="10.35" cy="5.15" rx=".45" ry=".7"/><ellipse cx="12.8" cy="5.15" rx=".45" ry=".7"/><ellipse cx="11.75" cy="7.05" rx="2.05" ry=".95"/></symbol>
+  <symbol id="l-wii" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9.6.75h4.8a1.15 1.15 0 0 1 1.15 1.15V19.4h-7.1V1.9A1.15 1.15 0 0 1 9.6.75zM12 2.6a.65.65 0 0 0-.65.65v10.5a.65.65 0 0 0 1.3 0V3.25A.65.65 0 0 0 12 2.6zM10.55 15.5a.5.5 0 0 0-.5.5v1.4a.5.5 0 0 0 .5.5h2.9a.5.5 0 0 0 .5-.5V16a.5.5 0 0 0-.5-.5zM7.6 20.35h8.8a1.375 1.375 0 0 1 0 2.75H7.6a1.375 1.375 0 0 1 0-2.75z"/></symbol>
+</svg>
+
+<canvas class="ripples" aria-hidden="true"></canvas>
+<nav class="pin" aria-label="Sections">
+  <div class="pin-in">
+    <a class="pin-home" href="#top"><img src="assets/icon-288.webp" width="26" height="26" alt="">Gelee</a>
+    <div class="pin-links"><a href="#online">Play Online</a><a href="#social">Social</a><a href="#replays">Replays</a><a href="#mods">Mods</a><a href="#graphics">Graphics</a><a href="#faq">FAQ</a></div>
+    <a class="pin-dl" href="#top">Download</a>
+  </div>
+</nav>
+<header class="hero" id="top">
+  <nav class="bar"><a href="#online">Play Online</a><a href="#social">Social</a><a href="#replays">Replays</a><a href="#mods">Mods</a><a href="#graphics">Graphics</a><a href="#faq">FAQ</a></nav>
+  <div class="hero-body">
+    <div class="chooser">
+      <img class="logo" src="assets/icon-288.webp" width="96" height="96" alt="">
+      <h1 class="wordmark">Gelee <span>Open Beta</span></h1>
+      <p class="sub">Smooth and optimized native Melee with friends, chat and TV built in.</p>
+      <a class="others" href="https://github.com/FluentCoding/gelee/releases/latest" target="_blank" rel="noopener">Download for another platform</a>
+      <div class="tiles">
+        <a class="tile" data-dl="own" href="https://api.gelee.gg/v1/update/files/latest/Gelee-latest-windows-x86_64-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg><b data-os>Windows</b><small data-size>20.8 MB</small></a>
+        <a class="tile" data-dl="wii" role="link" aria-disabled="true"><svg class="mark" aria-hidden="true"><use href="#l-wii"/></svg><b>Wii Homebrew</b><small>Coming soon</small></a>
+      </div>
+    </div>
+    <div class="features">
+      <a class="feature" href="#social"><span class="logos" aria-label="Windows, macOS, Linux and Wii"><svg><use href="#l-windows"/></svg><svg><use href="#l-apple"/></svg><svg><use href="#l-linux"/></svg><svg><use href="#l-wii"/></svg></span><b>Crossplay</b><span>Computer and Wii players share matchmaking and lobbies.</span></a>
+      <a class="feature" href="#social"><svg aria-hidden="true"><use href="#i-lobby"/></svg><b>Lobbies</b><span>Browse public lobbies, or open a private one and share its code.</span></a>
+      <a class="feature" href="#social"><svg aria-hidden="true"><use href="#i-profile"/></svg><b>Profiles &amp; Friends</b><span>Match history, public replays, friends and encrypted chat.</span></a>
+      <a class="feature" href="#mods"><svg aria-hidden="true"><use href="#i-cpu"/></svg><b>Phillip CPUs</b><span>Play against neural network CPUs on your own computer.</span></a>
+      <a class="feature" href="#social"><svg aria-hidden="true"><use href="#i-tv"/></svg><b>TV</b><span>Watch live matches from everyone online, or just your friends.</span></a>
+      <a class="feature" href="#mods"><svg aria-hidden="true"><use href="#i-mods"/></svg><b>In-game mods</b><span>Download textures.gg packs from the Mods menu.</span></a>
+    </div>
+  </div>
+  <div class="hero-foot"><a class="partner" href="https://textures.gg" target="_blank" rel="noopener"><img src="assets/img/texturesgg.svg" width="22" height="22" alt=""><span>Partnered with <b>textures.gg</b></span></a></div>
+</header>
+
+<div class="page">
+  <section id="online">
+    <h2>Play Online</h2>
+    <div class="split">
+      <ul class="points">
+        <li><svg aria-hidden="true"><use href="#p-rollback"/></svg><b>Rollback netcode</b><span>Optimized for slower computers too.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-lobby"/></svg><b>Local players &amp; Rotations</b><span>Play on one computer, queue for doubles, or swap players between lobby matches.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-camera"/></svg><b>Smooth camera</b><span>Less camera jumping after rollbacks.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-subframe"/></svg><b>Better prediction</b><span>When a connection lags, inputs are sent more often to help predict them.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-pacing"/></svg><b>Stable pacing</b><span>Optimized for a constant 59.94 FPS, like on a CRT, and the lowest possible latency.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="social">
+    <h2>Social</h2>
+    <div class="cards">
+      <ul class="stack" role="list">
+        <li class="card" style="--r: 1.268; --two: 1.7735; --place: 0">
+          <div class="media-frame">
+            <template>
+              <picture>
+                <source type="image/webp" srcset="assets/img/social-profile-730.webp 730w, assets/img/social-profile-1460.webp 1460w" sizes="(max-width: 599px) 94vw, (max-width: 999px) 64vw, 631px">
+                <img src="assets/img/social-profile-1460.jpg" width="1460" height="1152" alt="A player profile in Gelee with linked accounts and recent matches" decoding="async">
+              </picture>
+            </template>
+          </div>
+          <b>Profiles</b>Match history and public replays.
+        </li>
+        <li class="card" style="--r: 1.473; --two: 2.1555; --place: 2">
+          <div class="media-frame">
+            <template>
+              <picture>
+                <source type="image/webp" srcset="assets/img/social-chat-490.webp 490w, assets/img/social-chat-980.webp 980w" sizes="(max-width: 599px) 94vw, (max-width: 999px) 62vw, 328px">
+                <img src="assets/img/social-chat-980.jpg" width="980" height="666" alt="A conversation between friends in Gelee" decoding="async">
+              </picture>
+            </template>
+          </div>
+          <b>Chat</b>End-to-end encrypted chat with friends.
+        </li>
+        <li class="card" style="--r: 0.931; --two: 2.29; --place: 4">
+          <div class="links">
+            <div class="media-frame">
+              <template>
+                <picture>
+                  <source type="image/webp" srcset="assets/img/social-login-320.webp 320w, assets/img/social-login-640.webp 640w" sizes="(max-width: 599px) 162px, (max-width: 999px) 23vw, 146px">
+                  <img src="assets/img/social-login-640.png" width="640" height="298" alt="Continue with Discord and Continue with Twitch buttons in Gelee" draggable="false" decoding="async">
+                </picture>
+              </template>
+            </div>
+            <ul aria-label="Platforms you can link">
+              <li style="--ring-x: 20%; --ring-y: -24.5%; --wide-x: 20.4%; --wide-y: -6.6%; --c: #ff0026; --i: 0" title="YouTube"><svg role="img" aria-label="YouTube"><use href="#s-youtube"/></svg></li>
+              <li style="--ring-x: 40%; --ring-y: -30.0%; --wide-x: 8.9%; --wide-y: -13.0%; --c: #5865f2; --i: 1" title="Discord"><svg role="img" aria-label="Discord"><use href="#s-discord"/></svg></li>
+              <li style="--ring-x: 60%; --ring-y: -25.5%; --wide-x: 8.9%; --wide-y: 0.3%; --c: #192135; --i: 2" title="start.gg"><svg role="img" aria-label="start.gg"><use href="#s-start_gg"/></svg></li>
+              <li style="--ring-x: 80%; --ring-y: -30.0%; --wide-x: 20.4%; --wide-y: 6.6%; --c: #0f7cff; --i: 3" title="Bluesky"><svg role="img" aria-label="Bluesky"><use href="#s-bluesky"/></svg></li>
+              <li style="--ring-x: 9%; --ring-y: -3.6%; --wide-x: 8.9%; --wide-y: 13.3%; --c: #15141a; --i: 4" title="Metafy"><svg role="img" aria-label="Metafy"><use href="#s-metafy"/></svg></li>
+              <li style="--ring-x: 91%; --ring-y: 2.7%; --wide-x: 79.6%; --wide-y: -12.1%; --c: #181818; --i: 5" title="parry.gg"><svg role="img" aria-label="parry.gg"><use href="#s-parry_gg"/></svg></li>
+              <li style="--ring-x: 14%; --ring-y: 25.5%; --wide-x: 91.1%; --wide-y: -14.2%; --c: #9146ff; --i: 6" title="Twitch"><svg role="img" aria-label="Twitch"><use href="#s-twitch"/></svg></li>
+              <li style="--ring-x: 32%; --ring-y: 30.9%; --wide-x: 79.6%; --wide-y: 0.6%; --c: #124d31; --i: 7" title="Lucky Stats"><svg role="img" aria-label="Lucky Stats"><use href="#s-lucky_stats"/></svg></li>
+              <li style="--ring-x: 50%; --ring-y: 26.4%; --wide-x: 91.1%; --wide-y: -1.8%; --c: #000; --i: 8" title="X"><svg role="img" aria-label="X"><use href="#s-x"/></svg></li>
+              <li style="--ring-x: 68%; --ring-y: 30.9%; --wide-x: 79.6%; --wide-y: 13.0%; --c: #bf2c89; --i: 9" title="Instagram"><svg role="img" aria-label="Instagram"><use href="#s-instagram"/></svg></li>
+              <li style="--ring-x: 86%; --ring-y: 25.5%; --wide-x: 91.1%; --wide-y: 10.6%; --c: #18181d; --i: 10" title="TikTok"><svg role="img" aria-label="TikTok"><use href="#s-tiktok"/></svg></li>
+            </ul>
+          </div>
+          <b>Discord &amp; other social links</b>Log in with Discord or Twitch and link your other accounts. Discord Rich Presence is optional.
+        </li>
+      </ul>
+      <ul class="trio" role="list">
+        <li class="card tall" style="--r: 0.6825; --two: 2.1555; --place: 3">
+          <div class="media-frame">
+            <template>
+              <picture>
+                <source type="image/webp" srcset="assets/img/social-lobbies-386.webp 386w, assets/img/social-lobbies-772.webp 772w" sizes="(max-width: 599px) 160px, (max-width: 999px) 29vw, 251px">
+                <img src="assets/img/social-lobbies-772.jpg" width="772" height="1132" alt="The list of public lobbies in Gelee" decoding="async">
+              </picture>
+            </template>
+          </div>
+          <div><b>Lobbies</b>Join a public lobby or make your own. Set the rules and pick characters together.</div>
+        </li>
+        <li class="card tall" style="--r: 0.5055; --two: 1.7735; --place: 1">
+          <div class="media-frame">
+            <template>
+              <picture>
+                <source type="image/webp" srcset="assets/img/social-friends-315.webp 315w, assets/img/social-friends-630.webp 630w" sizes="(max-width: 599px) 160px, (max-width: 999px) 26vw, 186px">
+                <img src="assets/img/social-friends-630.jpg" width="630" height="1246" alt="The Gelee friends list with what each friend is doing" decoding="async">
+              </picture>
+            </template>
+          </div>
+          <div><b>Friends</b>See who is online and invite them to your lobby.</div>
+        </li>
+        <li class="card" style="--r: 1.359; --two: 2.29; --place: 5">
+          <div class="media-frame">
+            <template>
+              <picture>
+                <source type="image/webp" srcset="assets/img/social-tv-730.webp 730w, assets/img/social-tv-1460.webp 1460w" sizes="(max-width: 599px) 94vw, (max-width: 999px) 54vw, 499px">
+                <img src="assets/img/social-tv-1460.jpg" width="1460" height="1076" alt="Gelee TV browser listing live matches" decoding="async">
+              </picture>
+            </template>
+          </div>
+          <b>TV</b>Watch live matches from everyone, or only your friends.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="replays">
+    <h2>Replays and TV</h2>
+    <div class="split">
+      <div class="media-frame">
+        <template>
+          <picture>
+            <source type="image/webp" srcset="assets/img/replay-drag-640.webp 640w, assets/img/replay-drag-1280.webp 1280w" sizes="(max-width: 1080px) 95vw, 1040px">
+            <img src="assets/img/replay-drag-1280.jpg" width="1280" height="720" alt="Dragging through a match on the replay timeline in Gelee" decoding="async">
+          </picture>
+        </template>
+        <video muted playsinline preload="none" loop width="1280" height="720" data-clip="replay-drag" data-fps="60" data-webm-bitrate="2948378" data-mp4-bitrate="3007627" aria-hidden="true"></video>
+      </div>
+      <ul class="points">
+        <li><svg aria-hidden="true"><use href="#p-skim"/></svg><b>Timeline</b><span>Drag to any point, with the match shown at up to 60 FPS.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-disk"/></svg><b>Small replays</b><span>About 10 KB per match, or around 100,000 per GB.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-speed"/></svg><b>Playback speed</b><span>Watch in slow motion or sped up.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-record"/></svg><b>Recording</b><span>Record clips while watching.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-slippi"/></svg><b>Slippi replays</b><span>Open your .slp files in Gelee.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="mods">
+    <h2>Mods</h2>
+    <p class="lead">Install <a href="https://textures.gg" target="_blank" rel="noopener">textures.gg</a> packs and <a href="https://github.com/vladfi1/slippi-ai" target="_blank" rel="noopener">Phillip CPUs</a> from inside the game.</p>
+    <div class="switch">
+      <div class="switch-view">
+        <div class="media-frame on" id="mods-texturesgg" role="tabpanel" aria-label="Installing Reaper Marth and Moonlight Battlefield from textures.gg, then playing with them in Gelee">
+          <template>
+            <picture>
+              <source type="image/webp" srcset="assets/img/texturesgg-mods-640.webp 640w, assets/img/texturesgg-mods-1280.webp 1280w" sizes="(max-width: 1080px) 95vw, 1040px">
+              <img src="assets/img/texturesgg-mods-1280.jpg" width="1280" height="720" alt="Installing Reaper Marth and Moonlight Battlefield from textures.gg, then playing with them in Gelee" decoding="async">
+            </picture>
+          </template>
+          <video muted playsinline preload="none" width="1280" height="720" data-clip="texturesgg-mods" data-fps="60" data-webm-bitrate="2090888" data-mp4-bitrate="2188729" aria-hidden="true"></video>
+        </div>
+        <div class="media-frame" id="mods-phillip" role="tabpanel" aria-label="Installing the Super GM Phillip CPU, picking it for Fox and watching it fight a standard CPU in Gelee">
+          <template>
+            <picture>
+              <source type="image/webp" srcset="assets/img/phillip-cpu-640.webp 640w, assets/img/phillip-cpu-1280.webp 1280w" sizes="(max-width: 1080px) 95vw, 1040px">
+              <img src="assets/img/phillip-cpu-1280.jpg" width="1280" height="720" alt="Installing the Super GM Phillip CPU, picking it for Fox and watching it fight a standard CPU in Gelee" decoding="async">
+            </picture>
+          </template>
+          <video muted playsinline preload="none" width="1280" height="720" data-clip="phillip-cpu" data-fps="60" data-webm-bitrate="2522302" data-mp4-bitrate="2664879" aria-hidden="true"></video>
+        </div>
+      </div>
+      <div class="switch-tabs" role="tablist">
+        <button type="button" role="tab" aria-controls="mods-texturesgg" aria-selected="true"><span class="head"><svg aria-hidden="true"><use href="#i-mods"/></svg><b>textures.gg mods</b></span><span class="more">Character and stage mods that work online.</span><i></i></button>
+        <button type="button" role="tab" aria-controls="mods-phillip" aria-selected="false"><span class="head"><svg aria-hidden="true"><use href="#i-cpu"/></svg><b>Phillip CPUs</b></span><span class="more">Neural network CPUs on your own computer.</span><i></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="graphics">
+    <h2>Graphics</h2>
+    <div class="split">
+      <div class="compare media-frame" style="--pos: 50%">
+        <template>
+          <picture class="compare-b">
+            <source type="image/webp" srcset="assets/img/graphics-high-resolution-720.webp 720w, assets/img/graphics-high-resolution-1440.webp 1440w, assets/img/graphics-high-resolution-2160.webp 2160w, assets/img/graphics-high-resolution-3840.webp 3840w" sizes="(max-width: 1080px) 95vw, 1040px">
+            <img src="assets/img/graphics-high-resolution-1440.jpg" width="1440" height="810" alt="Fountain of Dreams rendered at 4K with Modern reflections and HD Glyphs" decoding="async">
+          </picture>
+        </template>
+        <template>
+          <picture class="compare-a">
+            <source type="image/webp" srcset="assets/img/graphics-original-720.webp 720w, assets/img/graphics-original-1440.webp 1440w" sizes="(max-width: 1080px) 95vw, 1040px">
+            <img src="assets/img/graphics-original-1440.jpg" width="1440" height="810" alt="The same Fountain of Dreams frame with original resolution, reflections and glyphs" decoding="async">
+          </picture>
+        </template>
+        <span class="compare-tag" style="left: 14px">Original</span>
+        <span class="compare-tag" style="right: 14px">Enhanced</span>
+        <div class="compare-handle" role="slider" tabindex="0" aria-label="Compare original and enhanced graphics" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 7.5 4.5 12 9 16.5M15 7.5l4.5 4.5-4.5 4.5"/></svg></span></div>
+      </div>
+      <ul class="points">
+        <li><svg aria-hidden="true"><use href="#p-hires"/></svg><b>Image quality</b><span>Up to 5K, 4x anti-aliasing, and sharp menu text and HUD numbers.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-wide"/></svg><b>Display</b><span>4:3, 73:60 or widescreen, windowed or fullscreen.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-light"/></svg><b>Lighting &amp; stages</b><span>Per-pixel lighting, fighter rim lights, HD Fountain of Dreams reflections and frozen backgrounds.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-hud"/></svg><b>Match options</b><span>Center the HUD, use PAL stock icons, flash on missed <span style="white-space: nowrap">L-cancels</span> or turn off screen shake.</span></li>
+        <li><svg aria-hidden="true"><use href="#p-api"/></svg><b>Graphics APIs</b><span>Metal, Vulkan and Direct3D 12.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="last">
+  <section id="faq">
+    <h2>FAQ</h2>
+    <dl class="faq">
+      <dt>What do I need?</dt>
+      <dd>Your own copy of Melee (USA v1.02) as an ISO, GCM or RVZ file. Gelee doesn't include the game.</dd>
+      <dt>Which platforms does it run on?</dt>
+      <dd>Windows, macOS, and Linux. Support for all Wii revisions, Android, and iOS is coming soon.</dd>
+      <dt>Which controllers work?</dt>
+      <dd>GameCube controllers (including with the official adapter), most gamepads and keyboards. Wii Remotes will work on the Wii.</dd>
+      <dt>Can Gelee players play on Slippi servers?</dt>
+      <dd>No, and that's on purpose. Gelee has its own netcode and servers, and different goals.</dd>
+      <dt>Was AI used in development?</dt>
+      <dd>Yes.</dd>
+      <dt>What is the roadmap?</dt>
+      <dd class="wide">
+        <ol class="roadmap">
+          <li>Training mode</li>
+          <li>Ranked &amp; netplay tournaments</li>
+          <li>Online Break the Targets &amp; <span style="white-space: nowrap">Home-Run</span> Contest</li>
+          <li>TV stations for offline tournaments</li>
+        </ol>
+      </dd>
+    </dl>
+  </section>
+
+  <footer>
+    <a href="https://discord.gg/wdXVmYMCBM" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-discord"/></svg>Discord</a>
+    <a href="https://www.patreon.com/cw/Gelee/membership" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-patreon"/></svg>Patreon</a>
+    <a class="end" href="privacy.html">Privacy</a>
+    <p class="legal">Gelee is not affiliated with or endorsed by Nintendo, HAL Laboratory or Slippi.<br>Super Smash Bros. Melee, GameCube and Wii are trademarks of Nintendo.</p>
+  </footer>
+  </div>
+</div>
+
+<script src="assets/media.js" defer></script>
+<script>
+const system = (() => {
+  const ua = navigator.userAgent.toLowerCase();
+  const p = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+  if (ua.includes('android') || p === 'android') return 'android';
+  if (/iphone|ipad|ipod/.test(ua) || (p.includes('mac') && navigator.maxTouchPoints > 1)) return 'ios';
+  if (p.includes('mac')) return 'mac';
+  if (p.includes('win')) return 'win';
+  if (p.includes('linux')) return 'linux';
+  return null;
+})();
+const latest = 'https://api.gelee.gg/v1/update/files/latest/Gelee-latest-';
+const own = {
+  win: { name: 'Windows', url: latest + 'windows-x86_64-Setup.exe', size: '20.8 MB' },
+  mac: { name: 'macOS Silicon', url: latest + 'macos-aarch64.dmg', size: '12.8 MB' },
+  linux: { name: 'Linux', url: latest + 'linux-x86_64.tar.xz', size: '9.7 MB' },
+  android: { name: 'Android' },
+  ios: { name: 'iOS' },
+}[system];
+if (own) {
+  const tile = document.querySelector('[data-dl="own"]'), line = tile.querySelector('[data-size]');
+  tile.querySelector('[data-os]').textContent = own.name;
+  if (own.url) {
+    tile.href = own.url;
+    if (own.size) line.textContent = own.size; else line.remove();
+  } else {
+    line.textContent = 'Coming soon';
+    tile.removeAttribute('href');
+    tile.setAttribute('role', 'link');
+    tile.setAttribute('aria-disabled', 'true');
+  }
+}
+
+new IntersectionObserver(([e]) => {
+  document.documentElement.classList.toggle('pinned', !e.isIntersecting && e.boundingClientRect.top < 0);
+}).observe(document.querySelector('.tiles'));
+
+for (const box of document.querySelectorAll('.compare')) {
+  const handle = box.querySelector('.compare-handle');
+  let pos = 50, drag = null;
+  const set = p => {
+    pos = Math.min(100, Math.max(0, p));
+    box.style.setProperty('--pos', pos + '%');
+    handle.setAttribute('aria-valuenow', Math.round(pos));
+  };
+  const follow = e => { const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+  box.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    drag = e.pointerId;
+    box.setPointerCapture(drag);
+    box.classList.add('dragging');
+    follow(e);
+    handle.focus({ preventScroll: true });
+  });
+  box.addEventListener('pointermove', e => { if (e.pointerId === drag) follow(e); });
+  const stop = e => { if (e.pointerId !== drag) return; drag = null; box.classList.remove('dragging'); };
+  box.addEventListener('pointerup', stop);
+  box.addEventListener('pointercancel', stop);
+  handle.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 10 : 2;
+    const to = { ArrowLeft: pos - step, ArrowRight: pos + step, Home: 0, End: 100 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    set(to);
+  });
+}
+
+if (document.documentElement.classList.contains('motion')) {
+  const blocks = document.querySelectorAll('.page section > :not(.split, .cards), .roadmap, .split > .media-frame, .points > li, .card');
+  const io = new IntersectionObserver(entries => {
+    entries.filter(e => e.isIntersecting).forEach((e, i) => {
+      const el = e.target;
+      el.style.transitionDelay = i * 70 + 'ms';
+      el.classList.add('in');
+      io.unobserve(el);
+      setTimeout(() => { el.style.transitionDelay = ''; }, 900 + i * 70);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  blocks.forEach(el => { el.classList.add('reveal'); io.observe(el); });
+}
+
+(() => {
+  const canvas = document.querySelector('.ripples');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  if (still.matches) return;
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+  if (!gl) return;
+  const shader = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER,
+    'attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 p;
+uniform float angle, scroll;
+float ridge(float d, float b) { float t = d / b; float s = 1. / (1. + t * t * 2.); return .62 * s * s + .38 / (1. + t * t * 65.); }
+vec3 relief(float x, float y) {
+  float dx = x + .065, dy = (y - .090) * .64;
+  float radius = sqrt(dx * dx + dy * dy) + .024 * sin(9. * y + 3. * x);
+  float upper = y - (.32 - .46 * x - .12 * sin(4. * x) + .061 * sin(11. * x - .5));
+  float lower = y - (.95 - .27 * x + .088 * sin(5.8 * x - .9) + .032 * sin(10. * x + 1.));
+  float fan = max(0., 1.10 - radius * 1.65);
+  float light = clamp(fan * (ridge(radius - .123, .048) + ridge(radius - .185, .055) + ridge(radius - .277, .072)) +
+    (.25 + .75 * x) * ridge(upper, .12) + (.43 + .50 * x) * (ridge(lower, .115) + .94 * ridge(lower - .17, .088)) +
+    .25 * ridge(lower - .32, .095), 0., 1.);
+  vec3 shadow = vec3(42., 19., 13.), body = vec3(158., 55., 17.), lip = vec3(249., 162., 81.);
+  float hi = max(light - .5, 0.) * 2.;
+  return (shadow + min(light * 1.6, 1.) * (body - shadow) + hi * hi * (lip - body)) / 255.;
+}
+void main() {
+  float page = scroll + p.y;
+  float y = 1. - abs(mod(page, 2.) - 1.);
+  float u = .034 + .932 * p.x + .019 * sin(5. * y + angle) + .010 * sin(4. * p.x - angle);
+  float v = .041 + .918 * y + .024 * sin(5. * p.x - angle) + .012 * sin(6. * y + angle);
+  vec3 shadow = vec3(42., 19., 13.) / 255.;
+  vec3 c = shadow + (relief(u, v) - shadow) * mix(1., .55, smoothstep(.6, 1.2, page));
+  float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5;
+  gl_FragColor = vec4(c + dither / 255., 1.);
+}`));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const angle = gl.getUniformLocation(program, 'angle'), scroll = gl.getUniformLocation(program, 'scroll');
+  let last = 0, drawnScroll = NaN, lost = false, next;
+  const frame = now => {
+    if (lost) return;
+    next = requestAnimationFrame(frame);
+    const at = scrollY;
+    if (at === drawnScroll && now - last < 33) return;
+    last = now;
+    drawnScroll = at;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(canvas.clientWidth * ratio)), h = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform1f(angle, (performance.now() % 8000) * (2 * Math.PI / 8000));
+    gl.uniform1f(scroll, at / Math.max(1, canvas.clientHeight));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    document.documentElement.classList.add('rippling');
+  };
+  next = requestAnimationFrame(frame);
+  still.addEventListener('change', () => {
+    cancelAnimationFrame(next);
+    if (still.matches) document.documentElement.classList.remove('rippling');
+    else next = requestAnimationFrame(frame);
+  });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; document.documentElement.classList.remove('rippling'); });
+})();
+</script>
 </body>
 </html>

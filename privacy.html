@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Gelee</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<style>
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(assets/fonts/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(assets/fonts/barlow-600.woff2) format("woff2"); }
+:root { --bg: #2a130d; --face: #361e17; --line: rgba(230, 196, 167, .16); --text: #ffefe2; --muted: #e6c4a7; --gold: #eaa773; --pad: clamp(16px, 4vw, 48px); color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: var(--bg); font: 400 17px/1.6 "Barlow", system-ui, sans-serif; }
+a { color: var(--gold); }
+b, h1, h2, th { font-weight: 600; }
+main { max-width: 760px; margin: 0 auto; padding: 0 var(--pad) 80px; }
+.home { display: inline-flex; align-items: center; gap: 9px; margin: 24px 0 64px; color: var(--text); font-size: 18px; font-weight: 600; text-decoration: none; }
+h1 { margin: 0 0 8px; font-size: clamp(36px, 5vw, 52px); line-height: 1.05; letter-spacing: -.022em; }
+h2 { margin: 48px 0 10px; font-size: 22px; line-height: 1.25; }
+p, li { color: var(--muted); }
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 20px; }
+li { margin-bottom: 6px; }
+li b, p b { color: var(--text); }
+.date { margin-bottom: 32px; font-size: 15px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--muted); }
+th { color: var(--text); }
+td:first-child { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="./"><img src="assets/icon-288.webp" width="26" height="26" alt="">Gelee</a>
+  <h1>Privacy</h1>
+  <p class="date">Last updated 1 December 2026</p>
+
+  <p>Gelee is a free, non-commercial project. Your data is only used to run Gelee and keep it secure and working. It is never sold or used for advertising.</p>
+  <p>Questions about your data? Write to <a href="mailto:team@gelee.gg">team@gelee.gg</a>.</p>
+
+  <h2>What Gelee stores</h2>
+  <p>You can play offline without an account. If you play online, the Gelee server stores:</p>
+  <ul>
+    <li><b>Account:</b> your email address and password hash, or your Discord or Twitch account ID and name if you sign in with or link them. Also your profile, country, settings and social links.</li>
+    <li><b>Sign-ins:</b> the IP address and device type of each session, to keep your account secure.</li>
+    <li><b>Location:</b> your country, region and approximate coordinates, worked out on the server from your IP address for matchmaking, chat and nearby tournaments. Your profile keeps the country you choose, or the detected one. Coordinates are only held in memory.</li>
+    <li><b>Matches:</b> history and replays of Quickplay matches and lobby matches with TV set to everyone. Matches shared with friends only pass through the server while live and are not added to match history. Matches with TV off are not shared on TV or saved as replays.</li>
+    <li><b>Friends and chat:</b> friends, friend requests, blocks and messages. Messages between friends are end-to-end encrypted, so the server cannot read them.</li>
+    <li><b>Player reports:</b> the report and the reported player's recent public messages, for moderators to review.</li>
+    <li><b>Crash reports:</b> technical details and the game's recent log, only if you press Report.</li>
+    <li><b>Diagnostics:</b> sent automatically to help fix online play. After online matches (not on Wii): timings, counters, inputs, settings, mods used and system details such as the operating system, processor, memory and graphics device. In beta versions, also when a connection fails or is slow: platform, connection types and network timings, but no IP addresses.</li>
+    <li><b>Security logs:</b> IP addresses from blocked connections and attempts to log in to the server itself. They are separate from your Gelee account.</li>
+  </ul>
+
+  <h2>Who else receives data</h2>
+  <ul>
+    <li><b>Other players</b> can see your profile, including your country and linked accounts, and your public match history and replays. Everyone can watch Quickplay matches live on TV. A lobby's TV setting can be off, the owner's friends or everyone.</li>
+    <li><b>Opponents</b> connect to you directly, so their game receives your IP address.</li>
+    <li><b>Hosting and email providers</b> handle the data needed to run the website and servers, host downloads and deliver emails, such as your IP address or email address.</li>
+    <li><b>Discord and Twitch</b> are contacted if you sign in with or link them. If Discord is running on your computer, Gelee also shows what you are playing in your status, which can include player names in public matches. You can turn this off with Discord integration in Settings.</li>
+    <li><b>textures.gg</b> (mods) and <b>Hugging Face</b> (Phillip CPU downloads) receive your IP address when you use them, because the game connects to them directly.</li>
+  </ul>
+  <p>This website uses no cookies, analytics or external fonts.</p>
+
+  <h2>How long data is kept</h2>
+  <table>
+    <tbody>
+      <tr><td>Account, profile, friends, blocks</td><td>Until you delete your account</td></tr>
+      <tr><td>Sign-in sessions</td><td>Up to 7 days without use; using Gelee renews them</td></tr>
+      <tr><td>Public chat, email queue</td><td>Up to 7 days</td></tr>
+      <tr><td>Friend requests, diagnostics</td><td>Up to 30 days</td></tr>
+      <tr><td>Private chat, crash reports</td><td>Up to 90 days</td></tr>
+      <tr><td>Replays, log of sent codes (with email address)</td><td>Up to 90 days, even if you delete your account</td></tr>
+      <tr><td>Player reports</td><td>90 days, or until resolved if that takes longer</td></tr>
+      <tr><td>Match history</td><td>No time limit. After you delete your account, your matches stay in opponents' history under the name you had then</td></tr>
+      <tr><td>Log of moderator and account actions</td><td>No time limit. If staff delete an account, its email address and name stay in the log</td></tr>
+      <tr><td>Security logs</td><td>No time limit; the oldest entries are removed when the logs are full</td></tr>
+      <tr><td>Server backups</td><td>The last 14 daily backups and the last 5 made before updates. Deleted data stays in them until they are replaced</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Your choices</h2>
+  <p>You can delete your account in the game at any time. For a copy of your data or any other request, write to <a href="mailto:team@gelee.gg">team@gelee.gg</a>.</p>
+  <p>The date at the top shows when this page was last updated.</p>
+</main>
+</body>
+</html>
