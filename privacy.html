@@ -34,7 +34,7 @@ td:first-child { color: var(--text); }
 <main>
   <a class="home" href="./"><img src="assets/icon-288.webp" width="26" height="26" alt="">Gelee</a>
   <h1>Privacy</h1>
-  <p class="date">Last updated 1 December 2026</p>
+  <p class="date">Last updated 2 December 2026</p>
 
   <p>Gelee is a free, non-commercial project. Your data is only used to run Gelee and keep it secure and working. It is never sold or used for advertising.</p>
   <p>Questions about your data? Write to <a href="mailto:team@gelee.gg">team@gelee.gg</a>.</p>
@@ -47,9 +47,8 @@ td:first-child { color: var(--text); }
     <li><b>Location:</b> your country, region and approximate coordinates, used for matchmaking, chat and nearby tournaments. These are looked up in a database stored on the Gelee server, so your IP address isn't sent to a location service. Your profile keeps the country you choose, or the detected one. Coordinates are only held in memory. <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a></li>
     <li><b>Matches:</b> history and replays of Quickplay matches and lobby matches with TV set to everyone. Matches shared with friends only pass through the server while live and are not added to match history. Matches with TV off are not shared on TV or saved as replays.</li>
     <li><b>Friends and chat:</b> friends, friend requests, blocks and messages. Messages between friends are end-to-end encrypted, so the server cannot read them.</li>
-    <li><b>Player reports:</b> the report and the reported player's recent public messages, for moderators to review.</li>
     <li><b>Crash reports:</b> technical details and the game's recent log, only if you press Report.</li>
-    <li><b>Diagnostics:</b> sent automatically to help fix online play. After online matches (not on Wii): timings, counters, inputs, settings, mods used and system details such as the operating system, processor, memory and graphics device. In beta versions, also when a connection fails or is slow: platform, connection types and network timings, but no IP addresses.</li>
+    <li><b>Connection reports:</b> in beta versions, sent automatically if connecting to another player fails or takes too long. They contain the platform, connection types, network timings, and traffic and error counts, but no IP addresses.</li>
     <li><b>Security logs:</b> IP addresses from blocked connections and attempts to log in to the server itself. They are separate from your Gelee account.</li>
   </ul>
 
@@ -69,10 +68,9 @@ td:first-child { color: var(--text); }
       <tr><td>Account, profile, friends, blocks</td><td>Until you delete your account</td></tr>
       <tr><td>Sign-in sessions</td><td>Up to 7 days without use; using Gelee renews them</td></tr>
       <tr><td>Public chat, email queue</td><td>Up to 7 days</td></tr>
-      <tr><td>Friend requests, diagnostics</td><td>Up to 30 days</td></tr>
+      <tr><td>Friend requests, connection reports</td><td>Up to 30 days</td></tr>
       <tr><td>Private chat, crash reports</td><td>Up to 90 days</td></tr>
       <tr><td>Replays, log of sent codes (with email address)</td><td>Up to 90 days, even if you delete your account</td></tr>
-      <tr><td>Player reports</td><td>90 days, or until resolved if that takes longer</td></tr>
       <tr><td>Match history</td><td>No time limit. After you delete your account, your matches stay in opponents' history under the name you had then</td></tr>
       <tr><td>Log of moderator and account actions</td><td>No time limit. If staff delete an account, its email address and name stay in the log</td></tr>
       <tr><td>Security logs</td><td>No time limit; the oldest entries are removed when the logs are full</td></tr>
