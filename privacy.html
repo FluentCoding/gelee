@@ -44,7 +44,7 @@ td:first-child { color: var(--text); }
   <ul>
     <li><b>Account:</b> your email address and password hash, or your Discord or Twitch account ID and name if you sign in with or link them. Also your profile, country, settings and social links.</li>
     <li><b>Sign-ins:</b> the IP address and device type of each session, to keep your account secure.</li>
-    <li><b>Location:</b> your country, region and approximate coordinates, worked out on the server from your IP address for matchmaking, chat and nearby tournaments. Your profile keeps the country you choose, or the detected one. Coordinates are only held in memory.</li>
+    <li><b>Location:</b> your country, region and approximate coordinates, used for matchmaking, chat and nearby tournaments. These are looked up in a database stored on the Gelee server, so your IP address isn't sent to a location service. Your profile keeps the country you choose, or the detected one. Coordinates are only held in memory. <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a></li>
     <li><b>Matches:</b> history and replays of Quickplay matches and lobby matches with TV set to everyone. Matches shared with friends only pass through the server while live and are not added to match history. Matches with TV off are not shared on TV or saved as replays.</li>
     <li><b>Friends and chat:</b> friends, friend requests, blocks and messages. Messages between friends are end-to-end encrypted, so the server cannot read them.</li>
     <li><b>Player reports:</b> the report and the reported player's recent public messages, for moderators to review.</li>

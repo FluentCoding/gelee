@@ -157,6 +157,10 @@ h1, h2 { letter-spacing: -.022em; }
 section { padding-top: var(--section-gap); scroll-margin-top: calc(-1 * var(--section-gap)); }
 h2 { font-size: clamp(38px, 5.6vw, 62px); line-height: 1.04; margin-bottom: 18px; text-wrap: balance; }
 .lead { max-width: 680px; margin: 0 0 40px; color: var(--muted); font-size: clamp(19px, 1.8vw, 22px); line-height: 1.5; text-wrap: pretty; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px 48px; align-items: center; margin-bottom: 40px; }
+.intro .lead { margin: 0; }
+.intro img { display: block; width: 100%; max-width: 300px; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; }
+@media (max-width: 899.98px) { .intro { grid-template-columns: minmax(0, 1fr); } }
 h2 + :is(.split, .cards) { margin-top: 40px; }
 
 .motion .reveal { transition: opacity .7s var(--soft), translate .7s var(--ease); }
@@ -365,11 +369,11 @@ footer .end { margin-left: auto; }
       </div>
     </div>
     <div class="features">
-      <a class="feature" href="#social"><span class="logos" aria-label="Windows, macOS, Linux and Wii"><svg><use href="#l-windows"/></svg><svg><use href="#l-apple"/></svg><svg><use href="#l-linux"/></svg><svg><use href="#l-wii"/></svg></span><b>Crossplay</b><span>Computer and Wii players share matchmaking and lobbies.</span></a>
+      <a class="feature" href="#social"><span class="logos" aria-label="Windows, macOS, Linux and Wii"><svg><use href="#l-windows"/></svg><svg><use href="#l-apple"/></svg><svg><use href="#l-linux"/></svg><svg><use href="#l-wii"/></svg></span><b>Crossplay</b><span>Windows, macOS, Linux and Wii players can play online together.</span></a>
       <a class="feature" href="#social"><svg aria-hidden="true"><use href="#i-lobby"/></svg><b>Lobbies</b><span>Browse public lobbies, or open a private one and share its code.</span></a>
       <a class="feature" href="#social"><svg aria-hidden="true"><use href="#i-profile"/></svg><b>Profiles &amp; Friends</b><span>Match history, public replays, friends and encrypted chat.</span></a>
       <a class="feature" href="#mods"><svg aria-hidden="true"><use href="#i-cpu"/></svg><b>Phillip CPUs</b><span>Play against neural network CPUs on your own computer.</span></a>
-      <a class="feature" href="#social"><svg aria-hidden="true"><use href="#i-tv"/></svg><b>TV</b><span>Watch live matches from everyone online, or just your friends.</span></a>
+      <a class="feature" href="#social"><svg aria-hidden="true"><use href="#i-tv"/></svg><b>TV</b><span>Watch live matches from anyone broadcasting theirs, or just your friends.</span></a>
       <a class="feature" href="#mods"><svg aria-hidden="true"><use href="#i-mods"/></svg><b>In-game mods</b><span>Download textures.gg packs from the Mods menu.</span></a>
     </div>
   </div>
@@ -379,10 +383,16 @@ footer .end { margin-left: auto; }
 <div class="page">
   <section id="online">
     <h2>Play Online</h2>
+    <div class="intro">
+      <p class="lead">Queue up in Quickplay for quick games with anyone, or join a lobby to play with friends and other players. You can team up for doubles on the same computer, or run rotations in a lobby: sit out, watch the others play and jump back in for the next match.</p>
+      <picture>
+        <source type="image/webp" srcset="assets/img/hub-play-360.webp 360w, assets/img/hub-play-720.webp 720w" sizes="300px">
+        <img src="assets/img/hub-play-720.png" width="720" height="212" alt="The Quickplay and Lobby buttons in the Hub" loading="lazy" decoding="async" draggable="false">
+      </picture>
+    </div>
     <div class="split">
       <ul class="points">
         <li><svg aria-hidden="true"><use href="#p-rollback"/></svg><b>Rollback netcode</b><span>Optimized for slower computers too.</span></li>
-        <li><svg aria-hidden="true"><use href="#i-lobby"/></svg><b>Local players &amp; Rotations</b><span>Play on one computer, queue for doubles, or swap players between lobby matches.</span></li>
         <li><svg aria-hidden="true"><use href="#p-camera"/></svg><b>Smooth camera</b><span>Less camera jumping after rollbacks.</span></li>
         <li><svg aria-hidden="true"><use href="#p-subframe"/></svg><b>Better prediction</b><span>When a connection lags, inputs are sent more often to help predict them.</span></li>
         <li><svg aria-hidden="true"><use href="#p-pacing"/></svg><b>Stable pacing</b><span>Optimized for a constant 59.94 FPS, like on a CRT, and the lowest possible latency.</span></li>
@@ -403,7 +413,7 @@ footer .end { margin-left: auto; }
               </picture>
             </template>
           </div>
-          <b>Profiles</b>Match history and public replays.
+          <b>Profiles</b>Create your own profile with one of 267 avatars, up to three mains, a short status and links to your socials. Anyone can look through your public matches, filter them by matchup or stage, and watch the replays.
         </li>
         <li class="card" style="--r: 1.473; --two: 2.1555; --place: 2">
           <div class="media-frame">
@@ -414,7 +424,7 @@ footer .end { margin-left: auto; }
               </picture>
             </template>
           </div>
-          <b>Chat</b>End-to-end encrypted chat with friends.
+          <b>Chat</b>Message your friends or chat with everyone in your lobby. For your privacy, both are end-to-end encrypted, so only the people in the chat can read the messages.
         </li>
         <li class="card" style="--r: 0.931; --two: 2.29; --place: 4">
           <div class="links">
@@ -440,7 +450,7 @@ footer .end { margin-left: auto; }
               <li style="--ring-x: 86%; --ring-y: 25.5%; --wide-x: 91.1%; --wide-y: 10.6%; --c: #18181d; --i: 10" title="TikTok"><svg role="img" aria-label="TikTok"><use href="#s-tiktok"/></svg></li>
             </ul>
           </div>
-          <b>Discord &amp; other social links</b>Log in with Discord or Twitch and link your other accounts. Discord Rich Presence is optional.
+          <b>Discord &amp; other social links</b>Log in with Discord or Twitch and link your other accounts. You can optionally show your activity in Discord as well.
         </li>
       </ul>
       <ul class="trio" role="list">
@@ -464,7 +474,7 @@ footer .end { margin-left: auto; }
               </picture>
             </template>
           </div>
-          <div><b>Friends</b>See who is online and invite them to your lobby.</div>
+          <div><b>Friends</b>See what your friends are up to. Join their lobby, watch their match or invite them to play.</div>
         </li>
         <li class="card" style="--r: 1.359; --two: 2.29; --place: 5">
           <div class="media-frame">
@@ -475,7 +485,7 @@ footer .end { margin-left: auto; }
               </picture>
             </template>
           </div>
-          <b>TV</b>Watch live matches from everyone, or only your friends.
+          <b>TV</b>Watch live matches from anyone broadcasting theirs, or only from your friends.
         </li>
       </ul>
     </div>
@@ -483,6 +493,7 @@ footer .end { margin-left: auto; }
 
   <section id="replays">
     <h2>Replays and TV</h2>
+    <p class="lead">Save your matches as replays and watch them back whenever you want. On TV, you can watch other players and your friends live.</p>
     <div class="split">
       <div class="media-frame">
         <template>
@@ -536,6 +547,7 @@ footer .end { margin-left: auto; }
 
   <section id="graphics">
     <h2>Graphics</h2>
+    <p class="lead">Play with higher-fidelity graphics, or keep the look true to the original.</p>
     <div class="split">
       <div class="compare media-frame" style="--pos: 50%">
         <template>
